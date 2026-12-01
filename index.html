@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CareerMatch compares your resume against a target job description to reveal matched skills, missing qualifications, and actionable improvements.">
+  <title>CareerMatch — Resume–Job Match Checker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#/analyzer" data-route-link="analyzer" class="brand" aria-label="CareerMatch Home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"></path>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+        </span>
+        <span class="brand-name">CareerMatch</span>
+      </a>
+
+      <nav class="header-nav" aria-label="Primary">
+        <a href="#/analyzer" data-route-link="analyzer" class="nav-link is-active">Analyzer</a>
+        <a href="#/dashboard" data-route-link="dashboard" data-auth-required class="nav-link hidden">Dashboard</a>
+        <a href="#/skills" data-route-link="skills" data-auth-required class="nav-link hidden">My Skills</a>
+        <a href="#/history" data-route-link="history" data-auth-required class="nav-link hidden">Resume History</a>
+      </nav>
+
+      <div class="header-auth">
+        <div id="headerGuestActions" class="auth-buttons">
+          <button type="button" id="openLoginBtn" class="btn btn-secondary btn-sm">Log In</button>
+          <button type="button" id="openSignupBtn" class="btn btn-primary btn-sm">Sign Up</button>
+        </div>
+
+        <div id="headerUserMenu" class="user-menu hidden">
+          <a href="#/profile" data-route-link="profile" class="user-pill" title="Manage Profile">
+            <span id="headerUserAvatar" class="user-avatar" aria-hidden="true">U</span>
+            <span id="headerUserName" class="user-name">Account</span>
+          </a>
+          <button type="button" id="signOutBtn" class="btn btn-secondary btn-sm">Sign Out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- VIEW: ANALYZER (Default & Guest-Compatible) -->
+    <div id="viewAnalyzer" data-view="analyzer">
+      <section class="hero">
+        <div class="container hero-inner">
+          <span class="hero-eyebrow">Instant Resume Compatibility Report</span>
+          <h1 class="hero-title">Know How Well Your Resume Matches the Job.</h1>
+          <p class="hero-subtitle">
+            Paste or upload your resume alongside any target job description to surface matched qualifications,
+            prioritized skill gaps, and clear recommendations before you apply.
+          </p>
+          <div class="hero-actions">
+            <a href="#analyzer" id="heroCtaBtn" class="btn btn-primary hero-cta">
+              Check Your Match
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <polyline points="19 12 12 19 5 12"></polyline>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section id="analyzer" class="analyzer-section" aria-labelledby="analyzerHeading">
+        <div class="container">
+          <h2 id="analyzerHeading" class="sr-only">Resume and Job Description Inputs</h2>
+
+          <div class="input-grid">
+            <article class="card input-card">
+              <div class="input-card-header">
+                <div class="label-group">
+                  <span class="input-icon input-icon-resume" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                      <polyline points="14 2 14 8 20 8"></polyline>
+                      <line x1="16" y1="13" x2="8" y2="13"></line>
+                      <line x1="16" y1="17" x2="8" y2="17"></line>
+                    </svg>
+                  </span>
+                  <label for="resumeInput" class="input-label">Your Resume</label>
+                </div>
+                <span id="resumeCharCount" class="char-count" aria-live="polite">0 characters</span>
+              </div>
+
+              <div id="resumeDropZone" class="upload-dropzone" tabindex="0" role="button" aria-label="Upload resume file (PDF, DOCX, or TXT)">
+                <input type="file" id="resumeFileInput" class="sr-only" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">
+                <div class="upload-dropzone-content">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                  <span><strong>Upload Resume</strong> (PDF, DOCX, TXT &bull; max 5 MB) or drop file here</span>
+                </div>
+                <span id="uploadStatus" class="upload-status hidden" aria-live="polite"></span>
+              </div>
+
+              <textarea
+                id="resumeInput"
+                class="text-input"
+                rows="12"
+                placeholder="Paste your full resume here — include your summary, technical skills, work experience, tools, and certifications..."
+                spellcheck="true"
+              ></textarea>
+
+              <div id="authResumeActions" class="card-footer-actions hidden">
+                <input type="text" id="resumeTitleInput" class="inline-text-input" placeholder="Resume label (optional, e.g. Frontend v2)">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="storeFileCheckbox" checked>
+                  <span>Save file</span>
+                </label>
+                <button type="button" id="saveResumeBtn" class="btn btn-secondary btn-sm">
+                  Save &amp; Extract Skills
+                </button>
+              </div>
+
+              <div id="guestSavePrompt" class="guest-inline-note">
+                <span>Want to save resumes &amp; track skills automatically?</span>
+                <a href="#/auth" data-route-link="auth" class="inline-link">Sign in or create an account</a>
+              </div>
+            </article>
+
+            <article class="card input-card">
+              <div class="input-card-header">
+                <div class="label-group">
+                  <span class="input-icon input-icon-job" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                      <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                    </svg>
+                  </span>
+                  <label for="jobDescriptionInput" class="input-label">Job Description</label>
+                </div>
+                <span id="jobCharCount" class="char-count" aria-live="polite">0 characters</span>
+              </div>
+
+              <div class="jd-title-row">
+                <label for="jobTitleInput" class="sr-only">Target Role Title (optional)</label>
+                <input type="text" id="jobTitleInput" class="inline-text-input" placeholder="Target Role / Company (optional, used for match history)">
+              </div>
+
+              <textarea
+                id="jobDescriptionInput"
+                class="text-input"
+                rows="12"
+                placeholder="Paste the target job description here — include required skills, preferred qualifications, and role responsibilities..."
+                spellcheck="true"
+              ></textarea>
+            </article>
+          </div>
+
+          <div id="errorMessage" class="error-banner hidden" role="alert" aria-live="assertive"></div>
+
+          <div class="action-bar">
+            <button type="button" id="analyzeBtn" class="btn btn-primary btn-lg">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              Analyze Match
+            </button>
+            <button type="button" id="resetBtn" class="btn btn-secondary btn-lg">
+              Reset
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="resultsSection" class="results-section hidden" aria-labelledby="resultsHeading" aria-live="polite">
+        <div class="container">
+          <div class="results-header">
+            <div>
+              <span class="results-eyebrow">Compatibility Breakdown</span>
+              <h2 id="resultsHeading" class="results-title">Match Analysis Report</h2>
+            </div>
+            <p class="timestamp-pill">
+              Analyzed on <span id="analysisTimestamp">—</span>
+            </p>
+          </div>
+
+          <div class="card score-card">
+            <div class="score-overview">
+              <div class="score-value-wrap">
+                <span class="score-label">Overall Skill Match</span>
+                <div id="matchPercentage" class="match-percentage">0%</div>
+              </div>
+              <div class="score-progress-wrap">
+                <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="resultsHeading">
+                  <div id="matchProgress" class="progress-fill" style="width: 0%;"></div>
+                </div>
+                <p id="scoreSummaryText" class="score-summary-text">
+                  Submit your resume and a job description to see your compatibility score.
+                </p>
+              </div>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-box stat-total">
+                <span class="stat-label">Total Required Skills</span>
+                <span id="totalSkillsCount" class="stat-value">0</span>
+              </div>
+              <div class="stat-box stat-matched">
+                <span class="stat-label">Matched Skills</span>
+                <span id="matchedCount" class="stat-value">0</span>
+              </div>
+              <div class="stat-box stat-missing">
+                <span class="stat-label">Missing Skills</span>
+                <span id="missingCount" class="stat-value">0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="skills-grid">
+            <article class="card skill-card skill-card-matched">
+              <div class="skill-card-header">
+                <h3 class="skill-card-title">
+                  <span class="status-dot status-dot-matched" aria-hidden="true"></span>
+                  Matched Skills
+                </h3>
+              </div>
+              <ul id="matchedSkills" class="skills-list"></ul>
+            </article>
+
+            <article class="card skill-card skill-card-missing">
+              <div class="skill-card-header">
+                <h3 class="skill-card-title">
+                  <span class="status-dot status-dot-missing" aria-hidden="true"></span>
+                  Missing Skills &amp; Priority
+                </h3>
+              </div>
+              <ul id="missingSkills" class="skills-list"></ul>
+            </article>
+          </div>
+
+          <article class="card suggestions-card">
+            <div class="skill-card-header">
+              <h3 class="skill-card-title">
+                <span class="suggestions-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18h6"></path>
+                    <path d="M10 22h4"></path>
+                    <path d="M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.2 1 2h6c0-.8.3-1.5 1-2A7 7 0 0 0 12 2z"></path>
+                  </svg>
+                </span>
+                Suggestions for Improvement
+              </h3>
+            </div>
+            <ul id="suggestions" class="suggestions-list"></ul>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW: AUTHENTICATION -->
+    <section id="viewAuth" data-view="auth" class="page-section hidden" aria-labelledby="authHeading">
+      <div class="container auth-container">
+        <div class="card auth-card">
+          <div id="authConfigNotice" class="config-notice hidden">
+            <strong>Supabase setup required:</strong> Add your Project URL and Anon Public Key in
+            <code>js/config.js</code> and run <code>supabase/schema.sql</code> + <code>supabase/rls_policies.sql</code>
+            to enable authentication and cloud persistence. Guest match checking remains available anytime.
+          </div>
+
+          <div class="auth-tabs" role="tablist">
+            <button type="button" id="authTabLogin" class="auth-tab is-active" role="tab" aria-selected="true">Sign In</button>
+            <button type="button" id="authTabSignup" class="auth-tab" role="tab" aria-selected="false">Create Account</button>
+          </div>
+
+          <h2 id="authHeading" class="auth-title">Welcome Back to CareerMatch</h2>
+          <p id="authSubheading" class="auth-subtitle">
+            Sign in to view your dashboard, saved skills, and resume history.
+          </p>
+
+          <div id="authFeedback" class="auth-feedback hidden" role="alert"></div>
+
+          <form id="authForm" class="stack-form" novalidate>
+            <div id="authFullNameGroup" class="form-field hidden">
+              <label for="authFullName" class="field-label">Full Name</label>
+              <input type="text" id="authFullName" class="field-input" placeholder="Alex Rivera" autocomplete="name">
+            </div>
+
+            <div class="form-field">
+              <label for="authEmail" class="field-label">Email Address</label>
+              <input type="email" id="authEmail" class="field-input" placeholder="you@example.com" autocomplete="email" required>
+            </div>
+
+            <div class="form-field">
+              <label for="authPassword" class="field-label">Password</label>
+              <input type="password" id="authPassword" class="field-input" placeholder="At least 6 characters" autocomplete="current-password" required>
+            </div>
+
+            <button type="submit" id="authSubmitBtn" class="btn btn-primary btn-lg btn-block">Sign In</button>
+          </form>
+
+          <div class="auth-footer-link">
+            <a href="#/analyzer" data-route-link="analyzer" class="inline-link">Continue as guest in Match Analyzer</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: PERSONAL DASHBOARD -->
+    <section id="viewDashboard" data-view="dashboard" class="page-section hidden" aria-labelledby="dashboardHeading">
+      <div class="container">
+        <div class="page-header-row">
+          <div>
+            <span class="results-eyebrow">Personal Workspace</span>
+            <h2 id="dashboardHeading" class="page-title">Welcome back, <span id="dashboardWelcomeName">there</span></h2>
+            <p id="dashboardTargetRole" class="page-subtitle">Set your target role in Profile</p>
+          </div>
+          <div class="page-header-actions">
+            <a href="#/analyzer" data-route-link="analyzer" class="btn btn-primary">New Match Check</a>
+            <a href="#/skills" data-route-link="skills" class="btn btn-secondary">Manage Skills</a>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="card kpi-card">
+            <span class="stat-label">Saved Resumes</span>
+            <span id="dashResumeCount" class="kpi-value">0</span>
+          </div>
+          <div class="card kpi-card">
+            <span class="stat-label">Tracked Skills</span>
+            <span id="dashSkillCount" class="kpi-value">0</span>
+          </div>
+          <div class="card kpi-card">
+            <span class="stat-label">Analyses Run</span>
+            <span id="dashAnalysisCount" class="kpi-value">0</span>
+          </div>
+          <div class="card kpi-card kpi-accent">
+            <span class="stat-label">Average Match Score</span>
+            <span id="dashAvgScore" class="kpi-value">0%</span>
+          </div>
+        </div>
+
+        <div class="skills-grid">
+          <article class="card skill-card">
+            <div class="skill-card-header flex-between">
+              <h3 class="skill-card-title">Recent Match Checks</h3>
+              <a href="#/history" data-route-link="history" class="inline-link">View all</a>
+            </div>
+            <div id="dashRecentAnalyses"></div>
+          </article>
+
+          <article class="card skill-card">
+            <div class="skill-card-header flex-between">
+              <h3 class="skill-card-title">Recurring Skill Gaps</h3>
+              <a href="#/skills" data-route-link="skills" class="inline-link">My Skills</a>
+            </div>
+            <div id="dashTopGaps"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: MY SKILLS -->
+    <section id="viewSkills" data-view="skills" class="page-section hidden" aria-labelledby="skillsHeading">
+      <div class="container">
+        <div class="page-header-row">
+          <div>
+            <span class="results-eyebrow">Skill Inventory</span>
+            <h2 id="skillsHeading" class="page-title">My Skills</h2>
+            <p class="page-subtitle">Skills automatically extracted from your resumes and custom additions.</p>
+          </div>
+          <div class="page-header-actions">
+            <button type="button" id="syncFromActiveResumeBtn" class="btn btn-secondary">Extract from Current Resume</button>
+          </div>
+        </div>
+
+        <div class="stats-grid skills-summary-bar">
+          <div class="stat-box">
+            <span class="stat-label">Total Saved Skills</span>
+            <span id="skillsTotalCount" class="stat-value">0</span>
+          </div>
+          <div class="stat-box stat-matched">
+            <span class="stat-label">Auto-Extracted</span>
+            <span id="skillsAutoCount" class="stat-value">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Manually Added</span>
+            <span id="skillsManualCount" class="stat-value">0</span>
+          </div>
+        </div>
+
+        <div class="card toolbar-card">
+          <form id="addSkillForm" class="add-skill-form">
+            <input type="text" id="newSkillInput" class="field-input" placeholder="Add a skill (e.g. React, PostgreSQL, Docker)..." required>
+            <select id="newSkillProficiency" class="select-input" aria-label="Skill proficiency">
+              <option value="Beginner">Beginner</option>
+              <option value="Intermediate" selected>Intermediate</option>
+              <option value="Advanced">Advanced</option>
+              <option value="Expert">Expert</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Add Skill</button>
+          </form>
+
+          <div class="filter-pills" role="group" aria-label="Filter skills by source">
+            <button type="button" class="filter-pill is-active" data-skill-filter="all">All</button>
+            <button type="button" class="filter-pill" data-skill-filter="auto">Auto-Extracted</button>
+            <button type="button" class="filter-pill" data-skill-filter="manual">Manual</button>
+          </div>
+        </div>
+
+        <div id="mySkillsGrid" class="saved-skills-grid"></div>
+      </div>
+    </section>
+
+    <!-- VIEW: RESUME & MATCH HISTORY -->
+    <section id="viewHistory" data-view="history" class="page-section hidden" aria-labelledby="historyHeading">
+      <div class="container">
+        <div class="page-header-row">
+          <div>
+            <span class="results-eyebrow">Saved Records</span>
+            <h2 id="historyHeading" class="page-title">Resume &amp; Match History</h2>
+            <p class="page-subtitle">Reload previous resumes into the analyzer, download originals, or review past reports.</p>
+          </div>
+          <div class="page-header-actions">
+            <a href="#/analyzer" data-route-link="analyzer" class="btn btn-primary">Upload / Analyze New</a>
+          </div>
+        </div>
+
+        <div class="history-columns">
+          <div class="card skill-card">
+            <div class="skill-card-header">
+              <h3 class="skill-card-title">Saved Resumes</h3>
+            </div>
+            <div id="resumeHistoryList" class="history-stack"></div>
+          </div>
+
+          <div class="card skill-card">
+            <div class="skill-card-header">
+              <h3 class="skill-card-title">Past Match Analyses</h3>
+            </div>
+            <div id="analysisHistoryList" class="history-stack"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: USER PROFILE -->
+    <section id="viewProfile" data-view="profile" class="page-section hidden" aria-labelledby="profileHeading">
+      <div class="container auth-container">
+        <div class="card auth-card">
+          <span class="results-eyebrow">Account Settings</span>
+          <h2 id="profileHeading" class="auth-title">Your Profile</h2>
+          <p class="auth-subtitle">Keep your target role and experience details updated.</p>
+
+          <div id="profileFeedback" class="auth-feedback hidden" role="alert"></div>
+
+          <form id="profileForm" class="stack-form">
+            <div class="form-field">
+              <label for="profileEmail" class="field-label">Account Email</label>
+              <input type="email" id="profileEmail" class="field-input" disabled>
+            </div>
+
+            <div class="form-field">
+              <label for="profileFullName" class="field-label">Full Name</label>
+              <input type="text" id="profileFullName" class="field-input" placeholder="Your full name">
+            </div>
+
+            <div class="form-field">
+              <label for="profileTargetRole" class="field-label">Target Role</label>
+              <input type="text" id="profileTargetRole" class="field-input" placeholder="e.g. Full-Stack Engineer">
+            </div>
+
+            <div class="form-field">
+              <label for="profileExperienceLevel" class="field-label">Experience Level</label>
+              <select id="profileExperienceLevel" class="select-input">
+                <option value="Student / Intern">Student / Intern</option>
+                <option value="Entry-Level">Entry-Level</option>
+                <option value="Mid-Level">Mid-Level</option>
+                <option value="Senior">Senior</option>
+                <option value="Lead / Principal">Lead / Principal</option>
+              </select>
+            </div>
+
+            <button type="submit" id="profileSaveBtn" class="btn btn-primary btn-lg btn-block">Save Profile</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-description">
+        <strong>CareerMatch</strong> — A full-stack resume and job description compatibility dashboard built to help job seekers track skills and close qualification gaps.
+      </p>
+      <p class="footer-disclaimer">
+        Disclaimer: Results are generated based on supported skill matching and are intended for informational guidance only, not as a guarantee of interview selection or employment.
+      </p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="matcher.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabaseClient.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/profile.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/extractor.js"></script>
+  <script src="js/skillsService.js"></script>
+  <script src="js/resumeService.js"></script>
+  <script src="js/historyService.js"></script>
+  <script src="js/views/dashboardView.js"></script>
+  <script src="js/views/skillsView.js"></script>
+  <script src="js/views/historyView.js"></script>
+  <script src="js/views/profileView.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
